@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4127">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>29 Card Game</title>
 <style>
 :root{
@@ -32,7 +35,8 @@ button.gold{background:var(--accent)}
 button.ghost{background:rgba(255,255,255,.14);color:#fff}
 button:disabled{opacity:.4;cursor:default}
 
-#app{display:flex;flex-direction:column;height:100vh}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+button,.card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:rgba(0,0,0,.35);flex-wrap:wrap}
 header h1{margin:0;font-size:20px;letter-spacing:1px}
 header h1 span{color:var(--accent)}
@@ -69,7 +73,7 @@ header h1 span{color:var(--accent)}
 .tc.p3{right:0;top:50%;margin-top:calc(var(--cw)*-.71)}
 .tc.win .card{box-shadow:0 0 0 3px var(--accent),0 0 22px var(--accent)}
 
-#south{position:absolute;bottom:8px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4}
+#south{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4}
 #actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:40px;padding:0 8px}
 #actions .msg{background:var(--panel);padding:7px 12px;border-radius:10px;font-size:14px}
 #hand{display:flex;justify-content:center;padding-top:16px}
@@ -95,7 +99,8 @@ body.label-big .pip{display:none}
 body.label-big .idx.br{font-size:calc(var(--cw)*.3)}
 .card.back{background:repeating-linear-gradient(45deg,var(--back1) 0 5px,var(--back2) 5px 10px);border:3px solid var(--back-edge)}
 .card.playable{cursor:pointer}
-.card.playable:hover{transform:translateY(-16px)}
+@media (hover:hover){.card.playable:hover{transform:translateY(-16px)}}
+.card.playable:active{transform:translateY(-12px)}
 .card.dim{opacity:.45;filter:grayscale(.5)}
 .card.hint{box-shadow:0 0 0 3px var(--accent),0 0 20px var(--accent);transform:translateY(-10px)}
 
@@ -119,8 +124,15 @@ table.res{border-collapse:collapse;width:100%;font-size:14px}table.res td{paddin
 .lan{background:#f1efe6;border-radius:12px;padding:10px 12px;margin-top:14px}
 .lan code{background:#222;color:#f5c542;padding:2px 6px;border-radius:6px}
 .url{font-size:20px;font-weight:800;color:#0b6b3a;word-break:break-all}
+.code{font-size:34px;font-weight:900;letter-spacing:6px;color:#0b6b3a;font-family:monospace}
+.lan input{font-size:16px;padding:7px 9px;border:1px solid #bbb;border-radius:8px;max-width:180px}
+.lan input#roomIn{text-transform:uppercase;letter-spacing:3px;font-weight:700;width:110px}
+.lan .joinrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .seatrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e6e2d4}
 .wifi{background:#1565c0;color:#fff}
+.playnow{margin-top:12px}.playnow .big{font-size:17px;padding:11px 18px}
+.box h3.settings{margin-top:20px;padding-top:12px;border-top:1px solid #e6e2d4;font-size:16px}
+.wa{display:inline-flex;align-items:center;background:#25d366;color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
 
 #flash{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:120px;pointer-events:none;opacity:0;z-index:40;text-shadow:0 0 30px #000}
 #flash.go{animation:flash 1.4s ease-out}
@@ -128,11 +140,62 @@ table.res{border-collapse:collapse;width:100%;font-size:14px}table.res td{paddin
 @keyframes drop{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:scale(1)}}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 
+/* ---------- phones: portrait ---------- */
 @media (max-width:760px){
+  header{gap:6px;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top))}
+  header h1{font-size:16px;white-space:nowrap;margin-right:auto}
+  header button{padding:5px 9px;font-size:13px}
+  .score{order:2;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
+  .score::-webkit-scrollbar{display:none}
+  .chip{font-size:11.5px;padding:3px 9px}
   #logBox{display:none}
-  #info{font-size:11px;padding:6px 8px;min-width:0}
-  .seat.west,.seat.east{top:38%}
-  header h1{font-size:16px}
+  #info{font-size:11px;padding:6px 8px;min-width:0;line-height:1.5;top:6px;left:6px}
+  #info .big{font-size:16px}
+  #table{--cw:clamp(40px,12.5vw,62px)}
+  #hand{--cw:clamp(40px,14.6vw,72px);padding-top:12px}
+  #hand .card+.card{margin-left:calc(var(--cw)*-.34)}
+  .mini{--cw:clamp(22px,6.5vw,32px)}
+  .seat.north{top:6px}
+  .seat.west{left:6px}.seat.east{right:6px}
+  .seat.west,.seat.east{top:40%}
+  .tag{font-size:12px;padding:3px 9px}
+  #actions{gap:5px;padding:0 6px}
+  #actions button{padding:7px 10px;min-width:42px}
+  #actions .msg{font-size:13px;padding:6px 10px;text-align:center}
+  .box{padding:16px 14px;border-radius:14px}
+  .url{font-size:15px}
+  .code{font-size:30px}
+  #flash{font-size:90px}
+}
+@media (max-width:400px){#info{font-size:10px;padding:4px 6px}.tag{font-size:11px}}
+/* ---------- phones: landscape (short screens) ---------- */
+@media (max-height:520px){
+  header{flex-wrap:nowrap;gap:6px;padding:3px 8px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+  header h1{font-size:14px;white-space:nowrap;margin-right:0}
+  header button{padding:3px 9px;font-size:12px}
+  .score{order:0;width:auto;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}
+  .score::-webkit-scrollbar{display:none}
+  .chip{font-size:11px;padding:2px 8px}
+  #logBox{display:none}
+  #info{font-size:10.5px;padding:4px 8px;line-height:1.4;min-width:0;top:4px;left:calc(6px + env(safe-area-inset-left))}
+  #info .big{font-size:14px}
+  #table{--cw:clamp(32px,10vh,54px)}
+  #hand{--cw:clamp(36px,14vh,66px);padding-top:8px}
+  .mini{--cw:clamp(18px,5.6vh,28px)}
+  .seat{gap:3px}
+  .seat.north{top:2px}
+  .seat.west{left:calc(6px + env(safe-area-inset-left))}.seat.east{right:calc(6px + env(safe-area-inset-right))}
+  .seat.west,.seat.east{top:46%}
+  .tag{font-size:11px;padding:2px 8px}
+  .bubble{font-size:11px;padding:1px 7px}
+  #trick{top:42%}
+  #south{gap:3px;bottom:calc(3px + env(safe-area-inset-bottom))}
+  #actions{min-height:0;gap:4px}
+  #actions button{padding:4px 9px;font-size:13px;min-width:36px}
+  #actions .msg{font-size:12px;padding:4px 9px}
+  .box{max-height:96vh;padding:12px 16px}
+  .box h2{font-size:18px}
+  #flash{font-size:70px}
 }
 </style>
 </head>
@@ -212,16 +275,31 @@ function beep(f=440,d=.07,type='sine',vol=.05){
 }
 
 /* ================= network (LAN) ================= */
-const NET={mode:'local',id:null,es:null,lobby:[null,null,null,null],players:new Map(),ips:[],publicUrl:null,port:location.port||'2929',seq:0,lastSeq:-1};
+const NET={mode:'local',id:null,es:null,lobby:[null,null,null,null],players:new Map(),ips:[],publicUrl:null,room:'',port:location.port||'2929',seq:0,lastSeq:-1};
 NET.id=sessionStorage.getItem('29id')||Math.random().toString(36).slice(2,12);
 sessionStorage.setItem('29id',NET.id);
-let onServer=false;   // true only when server.js is running (not on GitHub Pages / file://)
-function post(x){return fetch('/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}).catch(()=>{})}
+let onServer=false;  // true only when server.js is running (not on GitHub Pages / file://)
+const online=()=>!!NET.publicUrl;   // true when deployed on the internet (e.g. Render), not a home Wi-Fi server
+function post(x){x.room=NET.room;return fetch('/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}).catch(()=>{})}
+const CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newRoomCode(){let c='';for(let i=0;i<5;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];return c}
+const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const urlRoom=cleanCode(new URLSearchParams(location.search).get('room'));
+function roomLink(){
+  const base=NET.publicUrl||(NET.ips.length?`http://${NET.ips[0]}:${NET.port}`:location.origin);
+  return `${base}/?room=${NET.room}`;
+}
+function leaveGame(){location.href=location.pathname}
+function copyLink(btn){
+  const t=roomLink(),done=()=>{btn.textContent='✓ Copied';setTimeout(()=>btn.textContent='📋 Copy link',1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>prompt('Copy this link:',t));else prompt('Copy this link:',t);
+}
+function shareLink(){navigator.share({title:'29 Card Game',text:`Join my 29 card game! Room ${NET.room}`,url:roomLink()}).catch(()=>{})}
 function sendTo(cid,data){post({from:NET.id,to:cid,data})}
 function myName(){return (CFG.name||'').trim()||'Player'}
 function connect(role,onMsg){
   if(NET.es)NET.es.close();
-  NET.es=new EventSource(`/events?id=${NET.id}&role=${role}&name=${encodeURIComponent(myName())}`);
+  NET.es=new EventSource(`/events?id=${NET.id}&role=${role}&room=${NET.room}&name=${encodeURIComponent(myName())}`);
   NET.es.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(err){console.error(err)}};
 }
 
@@ -598,7 +676,7 @@ function renderView(V){
   const me=V.me,pos=p=>(p-me+4)%4,myT=team(me);
   sounds(V);
   $('score').innerHTML=`
-    ${NET.mode!=='local'?`<span class="chip wifi">📶 Wi-Fi game</span>`:''}
+    ${NET.mode!=='local'?`<span class="chip wifi">${online()?'🌐 Online game':'📶 Wi-Fi game'}</span>`:''}
     <span class="chip lvl-${V.level}">AI: ${LEVELS[V.level].name}</span>
     <span class="chip">Round <b>${V.round}</b></span>
     <span class="chip">Your team <b>${V.score[myT]}</b></span>
@@ -713,21 +791,30 @@ function optGroup(key,map,descs){
   return `<div class="opts">${Object.entries(map).map(([k,v])=>`<button class="opt${String(CFG[key])===String(k)?' sel':''}" data-k="${key}" data-v="${k}">${v}${descs&&descs[k]?`<small>${descs[k]}</small>`:''}</button>`).join('')}</div>`;
 }
 function lanSection(){
-  if(!onServer)return `<div class="lan"><h3 style="margin-top:0">📶 Play with friends on the same Wi-Fi</h3>
+  if(!onServer)return `<div class="lan"><h3 style="margin-top:0">📶 Play with friends</h3>
     <p>Start the game server on one computer: open Terminal in this folder and run <code>node server.js</code>.
     Then everyone (phones too) opens the address it prints, for example <b>http://192.168.1.5:2929</b>.</p></div>`;
-  if(NET.mode==='client')return `<div class="lan"><b>📶 You're in a Wi-Fi game.</b> <button style="background:#eee" onclick="location.reload()">Leave game</button></div>`;
-  return `<div class="lan"><h3 style="margin-top:0">📶 Play with friends on the same Wi-Fi</h3>
+  if(NET.mode==='client')return `<div class="lan"><b>${online()?'🌐':'📶'} You're in room ${esc(NET.room)}.</b> <button style="background:#eee" onclick="leaveGame()">Leave game</button></div>`;
+  return `<div class="lan"><h3 style="margin-top:0">${online()?'🌐 Play online with friends':'📶 Play with friends'}</h3>
+    <p class="stats">${online()?'Up to 4 players, from anywhere in the world.':'Up to 4 players on this network.'} Empty seats are played by the AI (level in Settings below).</p>
     <p>Your name: <input id="nameIn" maxlength="16" placeholder="Enter your name" value="${esc(CFG.name)}"></p>
-    <div class="opts"><button class="wifi" onclick="hostGame()">Host game</button><button class="wifi" onclick="joinGame()">Join game</button></div>
-    <p class="stats">One player hosts and the others join. Empty seats are played by the AI at the level chosen above.</p></div>`;
+    <div class="opts"><button class="wifi" onclick="hostGame()">➕ Create room</button></div>
+    <div class="joinrow">Have a code? <input id="roomIn" maxlength="8" placeholder="CODE" value="${esc(urlRoom)}">
+      <button class="wifi" onclick="joinGame($('roomIn').value)">Join room</button></div></div>`;
 }
 function showMenu(){
   const lv={},ld={};for(const k in LEVELS){lv[k]=LEVELS[k].name;ld[k]=LEVELS[k].desc+` · W${STATS[k].w} / L${STATS[k].l}`}
   const sample=[{r:'J',s:'S'},{r:'9',s:'H'},{r:'A',s:'C'},{r:'10',s:'D'},{r:'K',s:'H'}];
   const client=NET.mode==='client',inGame=!!UI.V;
+  const playBtns=NET.mode==='local'?`<div class="opts playnow">
+      <button class="gold big" onclick="newMatch(false)">🤖 ${inGame?'New match vs computer':'Play vs computer'}</button>
+      <button style="background:#eee" onclick="newMatch(true)">👀 Watch AI demo</button></div>`:'';
   openModal(`<h2>♠ 29 Card Game</h2>
-    <p class="stats">Works offline. 4 players in 2 teams: you and the player opposite you play against the other two.</p>
+    <p class="stats">${online()?'Play against the computer, or online with friends anywhere.':'Works offline.'} 4 players in 2 teams: you and the player opposite you play against the other two.</p>
+    ${inGame?`<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="gold" onclick="closeModal();renderView(UI.V)">▶ Resume game</button></div>`:''}
+    ${playBtns}
+    ${lanSection()}
+    <h3 class="settings">⚙️ Settings</h3>
     ${client?'':`<h3>Difficulty level (AI players)</h3>${optGroup('level',lv,ld)}`}
     <h3>Card style</h3>${optGroup('cardTheme',CARD_THEMES)}
     <h3>Card labels</h3>${optGroup('label',LABELS)}
@@ -737,12 +824,9 @@ function showMenu(){
     ${client?'':`<h3>Match target</h3>${optGroup('target',{4:'4 points',6:'6 points',8:'8 points',10:'10 points'})}
     <h3>Game speed</h3>${optGroup('speed',{slow:'Slow',normal:'Normal',fast:'Fast'})}`}
     <h3>Sound</h3>${optGroup('sound',{true:'On',false:'Off'})}
-    ${lanSection()}
     <div class="row">
       ${inGame?`<button style="background:#eee" onclick="closeModal();renderView(UI.V)">Resume</button>`:''}
       <button style="background:#eee" onclick="showRules()">How to play</button>
-      ${NET.mode==='local'?`<button style="background:#eee" onclick="newMatch(true)">Watch AI demo</button>
-      <button class="gold" onclick="newMatch(false)">${inGame?'New match':'Play vs computer'}</button>`:''}
     </div>`);
   const box=$('modalBox');
   box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
@@ -772,8 +856,9 @@ function showRules(){
     <ul><li><b>Easy</b>: the AI plays mostly random cards and bids loosely.</li>
     <li><b>Medium</b>: the AI wins tricks cheaply and feeds points to its partner.</li>
     <li><b>Hard</b>: the AI remembers played cards, tracks who is out of which suit and draws out trumps.</li></ul>
-    <h3>Wi-Fi play</h3>
-    <p>Run <code>node server.js</code> on one computer. Everyone on the same Wi-Fi opens the address it prints. One player clicks <b>Host game</b> and the others click <b>Join game</b>. If a player disconnects, the AI takes over their seat until they come back.</p>
+    ${online()?`<h3>Online play</h3>
+    <p>Play with friends anywhere in the world. One player taps <b>Create room</b> and sends the link (or the 5-letter room code). Friends open the link, or enter the code, and tap <b>Join room</b>. The host picks seats and starts. Empty seats are played by the AI. If a player disconnects, the AI takes over their seat until they come back.</p>`:`<h3>Playing with friends</h3>
+    <p>Run <code>node server.js</code> on one computer. Everyone on the same Wi-Fi opens the address it prints. One player taps <b>Create room</b> and the others enter its code and tap <b>Join room</b>. If a player disconnects, the AI takes over their seat until they come back.</p>`}
     <div class="row"><button class="gold" onclick="${UI.V?'closeModal();renderView(UI.V)':'showMenu()'}">Got it</button></div>`);
 }
 
@@ -785,6 +870,7 @@ function stopLocal(){
 function hostGame(){
   if(!myName()||myName()==='Player'){const n=prompt('Your name?',CFG.name||'');if(n){CFG.name=n.slice(0,16);store.set('29cfg',CFG)}}
   NET.mode='host';stopLocal();
+  NET.room=newRoomCode();
   fetch('/info').then(r=>r.json()).then(i=>{NET.ips=i.ips;NET.port=i.port;NET.publicUrl=i.publicUrl||null;refreshLobby()}).catch(()=>{});
   connect('host',onHostMsg);
   showLobby();
@@ -798,14 +884,19 @@ function showLobby(){
       <select data-seat="${p}"><option value="">🤖 AI player</option>
       ${players.map(([cid,n])=>`<option value="${cid}"${cur&&cur.cid===cid?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
   };
-  openModal(`<h2>📶 Hosting ${NET.publicUrl?'an online':'a Wi-Fi'} game</h2>
-    <p>Ask friends ${NET.publicUrl?'':'on the <b>same Wi-Fi</b> '}to open this address in their browser and click <b>Join game</b>:</p>
-    ${urls}
+  openModal(`<h2>${online()?'🌐':'📶'} Your room is ready</h2>
+    <p>Send this link to your friends, wherever they are. They open it and tap <b>Join room</b>:</p>
+    <div class="url">${esc(roomLink())}</div>
+    <p>Or they can enter the room code on the main menu:</p>
+    <div class="code">${esc(NET.room)}</div>
+    <div class="row" style="justify-content:flex-start"><button class="gold" onclick="copyLink(this)">📋 Copy link</button>
+      ${navigator.share?`<button style="background:#eee" onclick="shareLink()">📤 Share</button>`:''}
+      <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Join my 29 card game: '+roomLink())}">WhatsApp</a></div>
     <h3>Seats</h3>
     <div class="seatrow"><b>${SEAT_ROLE[0]}</b><span>${esc(myName())} (you)</span></div>
     ${[2,1,3].map(seatRow).join('')}
-    <p class="stats">${players.length} player${players.length===1?'':'s'} connected. The Partner seat plays with you. Empty seats are filled by the AI (${LEVELS[CFG.level].name}).</p>
-    <div class="row"><button style="background:#eee" onclick="location.reload()">Cancel</button>
+    <p class="stats">${players.length} friend${players.length===1?'':'s'} joined. The Partner seat plays with you. Empty seats are played by the AI (${LEVELS[CFG.level].name}), so you can start any time, even alone.</p>
+    <div class="row"><button style="background:#eee" onclick="leaveGame()">Close room</button>
     <button class="gold" onclick="startHosted()">Start game</button></div>`,'lobby-host');
   $('modalBox').querySelectorAll('select').forEach(sel=>sel.onchange=()=>{
     const p=+sel.dataset.seat,cid=sel.value;
@@ -833,7 +924,8 @@ function startHosted(){
   for(const cid of NET.players.keys())if(!seats.some(s=>s.cid===cid))sendTo(cid,{type:'inProgress'});
 }
 function onHostMsg(m){
-  if(m.type==='error'){openModal(`<h2>Can't host</h2><p>${esc(m.msg)}</p><div class="row"><button class="gold" onclick="location.reload()">OK</button></div>`);if(NET.es)NET.es.close();return}
+  if(m.type==='error'&&/already hosting/.test(m.msg)&&!(S&&S.phase)){NET.room=newRoomCode();connect('host',onHostMsg);refreshLobby();return}
+  if(m.type==='error'){openModal(`<h2>Can't host</h2><p>${esc(m.msg)}</p><div class="row"><button class="gold" onclick="leaveGame()">OK</button></div>`);if(NET.es)NET.es.close();return}
   if(m.type==='fromClient'){
     const cid=m.id,d=m.data||{};
     if(d.type==='hello'){
@@ -863,27 +955,39 @@ function onHostMsg(m){
 }
 
 /* ================= LAN: player side ================= */
-function joinGame(){
+function joinGame(code){
+  code=cleanCode(code);
+  if(code.length<4){alert('Enter the room code your friend sent you (like K7QPM).');return}
   if(!myName()||myName()==='Player'){const n=prompt('Your name?',CFG.name||'');if(n){CFG.name=n.slice(0,16);store.set('29cfg',CFG)}}
-  NET.mode='client';stopLocal();
+  NET.mode='client';NET.room=code;stopLocal();
+  history.replaceState(null,'',`${location.pathname}?room=${code}`);   // a refresh rejoins the same room
   connect('player',onClientMsg);
-  waitBox('Connecting…','Looking for the host on this Wi-Fi.');
+  waitBox('Connecting…',`Joining room <b>${code}</b>…`);
+}
+function showInvite(code){
+  openModal(`<h2>🃏 You're invited!</h2>
+    <p>A friend invited you to a 29 card game in room</p><div class="code">${esc(code)}</div>
+    <div class="lan"><p>Your name: <input id="nameIn" maxlength="16" placeholder="Enter your name" value="${esc(CFG.name)}"></p></div>
+    <div class="row"><button style="background:#eee" onclick="leaveGame()">Not now</button>
+    <button class="gold" onclick="joinGame('${code}')">Join room</button></div>`,'invite');
+  const ni=$('nameIn');ni.oninput=()=>{CFG.name=ni.value;store.set('29cfg',CFG)};
 }
 function waitBox(title,body){
-  openModal(`<h2>${title}</h2><p>${body}</p><div class="row"><button style="background:#eee" onclick="location.reload()">Leave</button></div>`,'wait');
+  openModal(`<h2>${title}</h2><p>${body}</p><div class="row"><button style="background:#eee" onclick="leaveGame()">Leave</button></div>`,'wait');
 }
 function onClientMsg(m){
   if(m.type==='view'){if(m.view.seq>NET.lastSeq){NET.lastSeq=m.view.seq;renderView(m.view)}}
   else if(m.type==='lobby'&&!UI.V){
     const role=m.seat>0?SEAT_ROLE[m.seat]:'not seated yet';
     const partner=m.seat>0?m.names[(m.seat+2)%4]:'';
-    waitBox('📶 Joined! Waiting for the host to start',
+    waitBox(`${online()?'🌐':'📶'} Joined! Waiting for the host to start`,
       `Host: <b>${esc(m.names[0])}</b><br>Your seat: <b>${role}</b>${partner?`<br>Your partner: <b>${esc(partner)}</b>`:''}
       <br><br>Team A: ${esc(m.names[0])} + ${esc(m.names[2])}<br>Team B: ${esc(m.names[1])} + ${esc(m.names[3])}`);
   }
-  else if(m.type==='noHost')waitBox('Waiting for a host…','No one is hosting yet. Ask a friend to click <b>Host game</b>. You will join automatically.');
+  else if(m.type==='noHost')waitBox('Waiting for the host…',`Room <b>${esc(NET.room)}</b> isn't open yet. Check the code, or wait: you'll join automatically when the host opens it.`);
+  else if(m.type==='error'){if(NET.es)NET.es.close();waitBox("Can't join",esc(m.msg))}
   else if(m.type==='inProgress')waitBox('Game in progress','A game has already started without you. Ask the host to start a new one after this match.');
-  else if(m.type==='hostLeft'){UI.V=null;NET.lastSeq=-1;waitBox('Host left','The host closed the game. Waiting for someone to host again…')}
+  else if(m.type==='hostLeft'){UI.V=null;NET.lastSeq=-1;waitBox('Host left','The host closed the room or lost connection. Waiting in case they come back…')}
 }
 
 /* ================= input ================= */
@@ -912,7 +1016,9 @@ $('btnLast').onclick=()=>{
 applyLook();
 showMenu();
 if(location.protocol.startsWith('http'))fetch('/info').then(r=>r.ok?r.json():null).then(i=>{
-  if(i&&Array.isArray(i.ips)){onServer=true;if(!UI.V&&UI.modalKey==='user')showMenu()}
+  if(i&&Array.isArray(i.ips)){onServer=true;NET.publicUrl=i.publicUrl||null;NET.ips=i.ips;NET.port=i.port;
+    if(urlRoom&&!UI.V&&NET.mode==='local')showInvite(urlRoom);
+    else if(!UI.V&&UI.modalKey==='user')showMenu()}
 }).catch(()=>{});
 </script>
 </body>

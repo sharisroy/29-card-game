@@ -11,7 +11,9 @@ A browser version of **29**, the popular South Asian trick-taking card game. You
   - **Easy**: relaxed AI that plays mostly random cards.
   - **Medium**: sensible AI that wins tricks cheaply and gives points to its partner.
   - **Hard**: remembers played cards, tracks who is out of which suit and draws out trumps.
-- **Wi-Fi multiplayer**: up to 4 people on the same network. Empty seats are played by the AI.
+- **Online multiplayer**: create a room, share the link, and play with up to 3 friends anywhere. Empty seats are played by the AI. Many rooms can run at once.
+- **Mobile friendly**: works in phone browsers, in portrait and landscape.
+- **Double / redouble** and proper bidding order (dealer bids last).
 - **Card styles**: Classic, Four-Color, Royal Gold, Midnight.
 - **Card labels**: Standard, With Names (JACK, NINE…), Big Index (easy to read on phones), plus optional point badges.
 - **Table colours**: Green Felt, Ocean Blue, Royal Maroon, Walnut, Night.
@@ -33,17 +35,20 @@ Cards rank from high to low as in the table, and the whole deck is worth 28 poin
 5. **Play:** you have to follow the suit that was led if you can. If you can't, you can **ask for trump**: it is revealed, and you then have to play a trump if you hold one.
 6. **Scoring:** if the bidding team reaches its bid it gains 1 point, otherwise it loses 1 (2 if doubled, 4 if redoubled). The first team to reach the target wins.
 
-## Play with friends on the same Wi-Fi
+## Play online with friends
 
-1. Install [Node.js](https://nodejs.org) on one computer.
-2. Download this repo and run in its folder:
-   ```bash
-   node server.js
-   ```
-3. Everyone on the same Wi-Fi opens the address it prints (for example `http://192.168.1.5:2929`) on a phone or computer.
-4. One player clicks **Host game** and the others click **Join game**. The host picks seats and starts the game.
+Up to 4 players from anywhere, on phones or computers. Empty seats are played by the AI.
 
-If a player disconnects, the AI takes over their seat until they reconnect.
+1. Open the online site (see **Deploy online** below).
+2. Tap **Create room**. You get a link and a 5-letter room code.
+3. Send the link (Copy / Share / WhatsApp). Friends open it and tap **Join room**, or type the code on the main menu.
+4. The host picks the seats and taps **Start game**. You can also start alone, against the AI.
+
+Each room is a separate game, so many groups can play at the same time. If a player disconnects, the AI takes over their seat until they reconnect. The game runs in the host's browser, so if the host closes the page, the room ends.
+
+### On the same Wi-Fi (no internet)
+
+Run `node server.js` on one computer. Everyone opens the address it prints (for example `http://192.168.1.5:2929`), then uses **Create room** and **Join room** as above.
 
 ## Deploy online (Render)
 
@@ -55,7 +60,6 @@ Host the multiplayer server on [Render](https://render.com) so friends can join 
 3. Open the `https://….onrender.com` address Render gives you. The host lobby shows that link to share.
 
 Notes:
-- One server runs **one game at a time**: a second person can't host while a game is on.
 - Render's free plan sleeps after 15 minutes without traffic, so the first visit afterwards can take up to a minute.
 
 ## Run locally

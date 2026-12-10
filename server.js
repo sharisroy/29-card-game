@@ -1,5 +1,6 @@
-// 29 Card Game: local Wi-Fi (LAN) server. No internet and no npm packages needed.
-// Run:  node server.js     then open the printed address on every device on the same Wi-Fi.
+// 29 Card Game server: online rooms (e.g. on Render) or local Wi-Fi. No npm packages needed.
+// Run:  node server.js     then open the printed address.
+// Each game lives in a "room" with a short code. The host's browser runs the game; this server only relays messages.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -9,9 +10,10 @@ const PORT = Number(process.env.PORT) || 2929;
 // Set automatically on Render (or set PUBLIC_URL yourself on another host): the game is then shared by link, not by Wi-Fi IP.
 const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
 const INDEX = path.join(__dirname, 'index.html');
+const MAX_ROOMS = 1000;
+const MAX_PER_ROOM = 12;
 
-const clients = new Map(); // id -> { res, name, role }
-let hostId = null;
+const rooms = new Map(); // code -> { hostId, clients: Map(id -> { res, name, role }) }
 
 function lanIPs() {
   const out = [];
@@ -20,13 +22,14 @@ function lanIPs() {
   }
   return out;
 }
-function send(id, data) {
-  const c = clients.get(id);
+const cleanRoom = r => String(r || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+function send(room, id, data) {
+  const c = room.clients.get(id);
   if (c) c.res.write(`data: ${JSON.stringify(data)}\n\n`);
 }
-function hello(id) {
-  const c = clients.get(id);
-  if (c && hostId) send(hostId, { type: 'fromClient', id, data: { type: 'hello', name: c.name } });
+function hello(room, id) {
+  const c = room.clients.get(id);
+  if (c && room.hostId) send(room, room.hostId, { type: 'fromClient', id, data: { type: 'hello', name: c.name } });
 }
 
 const server = http.createServer((req, res) => {
@@ -47,51 +50,60 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === 'GET' && url.pathname === '/info') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ips: PUBLIC_URL ? [] : lanIPs(), port: PORT, publicUrl: PUBLIC_URL || null, hasHost: !!hostId }));
+    const r = rooms.get(cleanRoom(url.searchParams.get('room')));
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ ips: PUBLIC_URL ? [] : lanIPs(), port: PORT, publicUrl: PUBLIC_URL || null, rooms: true, hasHost: !!(r && r.hostId) }));
   }
 
   if (req.method === 'GET' && url.pathname === '/events') {
     const id = (url.searchParams.get('id') || '').slice(0, 40);
     const role = url.searchParams.get('role') === 'host' ? 'host' : 'player';
     const name = (url.searchParams.get('name') || 'Player').slice(0, 20);
-    if (!id) { res.writeHead(400); return res.end(); }
+    const code = cleanRoom(url.searchParams.get('room'));
+    if (!id || code.length < 4) { res.writeHead(400); return res.end(); }
 
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write(': connected\n\n');
+    const fail = msg => { res.write(`data: ${JSON.stringify({ type: 'error', msg })}\n\n`); res.end(); };
 
-    const old = clients.get(id);
-    clients.set(id, { res, name, role });
+    let room = rooms.get(code);
+    if (!room) {
+      if (rooms.size >= MAX_ROOMS) return fail('The server is full right now. Please try again later.');
+      room = { hostId: null, clients: new Map() };
+      rooms.set(code, room);
+    }
+    if (role === 'host' && room.hostId && room.hostId !== id && room.clients.has(room.hostId))
+      return fail('Someone is already hosting this room. Create a new room instead.');
+    if (!room.clients.has(id) && room.clients.size >= MAX_PER_ROOM) return fail('This room is full.');
+
+    const old = room.clients.get(id);
+    room.clients.set(id, { res, name, role });
     if (old) try { old.res.end(); } catch (e) {}
 
     if (role === 'host') {
-      if (hostId && hostId !== id && clients.has(hostId)) {
-        send(id, { type: 'error', msg: 'Another device is already hosting a game on this server. Join it instead.' });
-        clients.delete(id);
-        return res.end();
-      }
-      hostId = id;
-      console.log(`Host connected: ${name}`);
-      for (const [cid, c] of clients) if (c.role === 'player') hello(cid);
+      room.hostId = id;
+      console.log(`[${code}] host connected: ${name} (${rooms.size} rooms)`);
+      for (const [cid, c] of room.clients) if (c.role === 'player') hello(room, cid);
     } else {
-      console.log(`Player connected: ${name}`);
-      if (hostId) hello(id); else send(id, { type: 'noHost' });
+      console.log(`[${code}] player connected: ${name}`);
+      if (room.hostId) hello(room, id); else send(room, id, { type: 'noHost' });
     }
 
     const ping = setInterval(() => res.write(': ping\n\n'), 20000);
     req.on('close', () => {
       clearInterval(ping);
-      const cur = clients.get(id);
+      const cur = room.clients.get(id);
       if (!cur || cur.res !== res) return; // replaced by a reconnect
-      clients.delete(id);
-      if (id === hostId) {
-        hostId = null;
-        console.log('Host left');
-        for (const cid of clients.keys()) send(cid, { type: 'hostLeft' });
+      room.clients.delete(id);
+      if (id === room.hostId) {
+        room.hostId = null;
+        console.log(`[${code}] host left`);
+        for (const cid of room.clients.keys()) send(room, cid, { type: 'hostLeft' });
       } else {
-        console.log(`Player left: ${name}`);
-        if (hostId) send(hostId, { type: 'left', id });
+        console.log(`[${code}] player left: ${name}`);
+        if (room.hostId) send(room, room.hostId, { type: 'left', id });
       }
+      if (!room.clients.size && rooms.get(code) === room) rooms.delete(code);
     });
     return;
   }
@@ -102,10 +114,13 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const m = JSON.parse(body);
-        if (m.to === 'host') {
-          if (hostId && clients.has(m.from)) send(hostId, { type: 'fromClient', id: m.from, data: m.data });
-        } else if (m.from === hostId) {
-          send(m.to, m.data);
+        const room = rooms.get(cleanRoom(m.room));
+        if (room) {
+          if (m.to === 'host') {
+            if (room.hostId && room.clients.has(m.from)) send(room, room.hostId, { type: 'fromClient', id: m.from, data: m.data });
+          } else if (m.from && m.from === room.hostId) {
+            send(room, m.to, m.data);
+          }
         }
       } catch (e) {}
       res.writeHead(204); res.end();
@@ -120,6 +135,6 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  29 Card Game server is running.\n');
   if (PUBLIC_URL) console.log(`  Public address:    ${PUBLIC_URL}`);
   console.log(`  On this computer:  http://localhost:${PORT}`);
-  for (const ip of lanIPs()) console.log(`  On the same Wi-Fi: http://${ip}:${PORT}`);
-  console.log('\n  One person clicks "Host game", others click "Join game". Press Ctrl+C to stop.\n');
+  if (!PUBLIC_URL) for (const ip of lanIPs()) console.log(`  On the same Wi-Fi: http://${ip}:${PORT}`);
+  console.log('\n  Click "Create room" and share the link. Friends open it and join. Press Ctrl+C to stop.\n');
 });
