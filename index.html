@@ -62,7 +62,21 @@ header h1 span{color:var(--accent)}
 
 #info{position:absolute;top:10px;left:12px;background:var(--panel);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;min-width:150px;z-index:3}
 #info .big{font-size:22px;vertical-align:middle}
-#logBox{position:absolute;top:10px;right:12px;width:220px;max-height:30vh;overflow:auto;background:var(--panel);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.5;z-index:3}
+#info{font-size:15px;min-width:170px;padding:10px 14px}
+#info .bidline{font-size:16px;margin-bottom:4px}#info .bidline b{font-size:20px;color:var(--accent)}#info .bidline span{opacity:.85;font-size:13px}
+#info .pts{display:flex;align-items:baseline;gap:8px}#info .pts span{flex:1;opacity:.9}#info .pts b{font-size:22px;color:var(--accent)}#info .pts small{opacity:.75}
+.chip.sc{font-size:15px;padding:5px 13px}.chip.sc b{font-size:18px}.chip.us{box-shadow:inset 0 0 0 2px #2e7d32}.chip.them{box-shadow:inset 0 0 0 2px #c62828}
+#trumpBox{display:none;position:absolute;left:12px;bottom:14px;z-index:3;background:var(--panel);border-radius:14px;padding:8px 14px;text-align:center;line-height:1.1;min-width:84px}
+#trumpBox.show{display:flex;flex-direction:column;align-items:center;gap:2px}
+#trumpBox small{font-size:11px;letter-spacing:2px;font-weight:800;opacity:.85}
+#trumpBox .sym{font-size:38px}#trumpBox b{font-size:13px}
+#trumpBox.mine .sym{opacity:.9}#trumpBox.hid .sym{font-size:30px;opacity:.7}
+#trumpBox.rev{background:#fff;color:#111;box-shadow:0 0 0 3px var(--accent),0 0 26px var(--accent);padding:8px 18px;animation:pop .35s}
+#trumpBox.rev .sym{font-size:72px;line-height:.95}#trumpBox.rev b{font-size:17px}#trumpBox.rev small{color:#8a6d00}
+#trumpBox.red .sym,#trumpBox.rev.red b{color:#d0202a}#trumpBox.mine.red .sym{color:#ff6b74}
+button.quick{background:#c62828;color:#fff;animation:pop .3s}
+button.seventh{background:#222;color:#fff;font-size:18px;padding:10px 20px}button.seventh small{font-size:11px;font-weight:400;opacity:.85}
+#logBox{position:absolute;top:10px;right:12px;width:220px;max-height:22vh;overflow:auto;background:var(--panel);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.5;z-index:3}
 #logBox div{opacity:.85}#logBox div:first-child{opacity:1;color:var(--accent)}
 
 #trick{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.3);height:calc(var(--cw)*1.42*2.35)}
@@ -151,6 +165,15 @@ table.res{border-collapse:collapse;width:100%;font-size:14px}table.res td{paddin
   #logBox{display:none}
   #info{font-size:11px;padding:6px 8px;min-width:0;line-height:1.5;top:6px;left:6px}
   #info .big{font-size:16px}
+  #info{font-size:12px;min-width:0;padding:6px 9px}
+  #info .bidline{font-size:13px}#info .bidline b{font-size:16px}#info .bidline span{font-size:11px}
+  #info .pts{gap:6px}#info .pts b{font-size:17px}
+  #info .bidline span{display:none}
+  .seat.north{left:58%}
+  .chip.sc{font-size:13px;padding:3px 10px}.chip.sc b{font-size:16px}
+  #trumpBox{left:auto;right:6px;bottom:auto;top:6px;padding:5px 9px;min-width:62px}
+  #trumpBox .sym{font-size:28px}#trumpBox small{font-size:9px}#trumpBox b{font-size:11px}
+  #trumpBox.rev{padding:5px 12px}#trumpBox.rev .sym{font-size:50px}#trumpBox.rev b{font-size:13px}
   #table{--cw:clamp(40px,12.5vw,62px)}
   #hand{--cw:clamp(40px,14.6vw,72px);padding-top:12px}
   #hand .card+.card{margin-left:calc(var(--cw)*-.34)}
@@ -167,7 +190,7 @@ table.res{border-collapse:collapse;width:100%;font-size:14px}table.res td{paddin
   .code{font-size:30px}
   #flash{font-size:90px}
 }
-@media (max-width:400px){#info{font-size:10px;padding:4px 6px}.tag{font-size:11px}}
+@media (max-width:400px){#info{font-size:11px;padding:4px 7px}.tag{font-size:11px}}
 /* ---------- phones: landscape (short screens) ---------- */
 @media (max-height:520px){
   header{flex-wrap:nowrap;gap:6px;padding:3px 8px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
@@ -179,11 +202,16 @@ table.res{border-collapse:collapse;width:100%;font-size:14px}table.res td{paddin
   #logBox{display:none}
   #info{font-size:10.5px;padding:4px 8px;line-height:1.4;min-width:0;top:4px;left:calc(6px + env(safe-area-inset-left))}
   #info .big{font-size:14px}
+  #info{font-size:11px}#info .bidline{font-size:12px;margin-bottom:1px}#info .bidline b{font-size:14px}#info .pts b{font-size:15px}
+  .chip.sc{font-size:12px;padding:2px 9px}.chip.sc b{font-size:14px}
+  #trumpBox{left:auto;bottom:auto;top:4px;right:calc(6px + env(safe-area-inset-right));padding:4px 9px;min-width:56px}
+  #trumpBox .sym{font-size:24px}#trumpBox small{font-size:9px}#trumpBox b{font-size:10px}
+  #trumpBox.rev .sym{font-size:40px}#trumpBox.rev b{font-size:12px}
   #table{--cw:clamp(32px,10vh,54px)}
   #hand{--cw:clamp(36px,14vh,66px);padding-top:8px}
   .mini{--cw:clamp(18px,5.6vh,28px)}
   .seat{gap:3px}
-  .seat.north{top:2px}
+  .seat.north{top:2px;left:50%}
   .seat.west{left:calc(6px + env(safe-area-inset-left))}.seat.east{right:calc(6px + env(safe-area-inset-right))}
   .seat.west,.seat.east{top:46%}
   .tag{font-size:11px;padding:2px 8px}
@@ -210,6 +238,7 @@ table.res{border-collapse:collapse;width:100%;font-size:14px}table.res td{paddin
   </header>
   <div id="table">
     <div id="info"></div>
+    <div id="trumpBox"></div>
     <div id="logBox"></div>
     <div class="seat north" id="seat2"></div>
     <div class="seat west" id="seat1"></div>
@@ -325,17 +354,18 @@ function newMatch(demo=false,seats=null){
 }
 function newRound(){
   S.gen++;S.round++;
-  Object.assign(S,{deck:shuffle(makeDeck()),hands:[[],[],[],[]],phase:'bidding',bid:0,bidder:-1,bidsDone:0,double:1,dblTurn:-1,
+  Object.assign(S,{deck:shuffle(makeDeck()),hands:[[],[],[],[]],phase:'bidding',bid:0,bidder:-1,double:1,dblTurn:-1,seventh:false,early:false,dealt:[[],[],[],[]],
     passed:[false,false,false,false],bubble:['','','',''],trump:null,trumpRevealed:false,mustTrump:null,
     trick:[],played:new Set(),teamPts:[0,0],tricks:[0,0,0,0],lastTrick:null,busy:false,
     hints:{},winFlash:-1,voids:[{},{},{},{}],result:null});
   deal(4);
-  S.bidTurn=(S.dealer+1)%4;
-  log(`Round ${S.round}: ${nm(S.dealer)} ${vb(S.dealer,'deal','deals')}. ${nm(S.bidTurn)} ${vb(S.bidTurn,'bid','bids')} first; the dealer bids last.`);
+  S.bq=[1,2,3,4].map(i=>(S.dealer+i)%4);   // bidding order: after the dealer first, dealer last
+  S.holder=S.bq[0];S.chal=S.bq[1];S.bqi=2;S.bidTurn=S.holder;
+  log(`Round ${S.round}: ${nm(S.dealer)} ${vb(S.dealer,'deal','deals')}. ${nm(S.holder)} ${vb(S.holder,'open','opens')} the bidding against ${nm(S.chal)}.`);
   next();
 }
 function deal(n){
-  for(let k=0;k<n;k++)for(let i=0;i<4;i++){const p=(S.dealer+1+i)%4;S.hands[p].push(S.deck.pop())}
+  for(let k=0;k<n;k++)for(let i=0;i<4;i++){const p=(S.dealer+1+i)%4,c=S.deck.pop();S.hands[p].push(c);S.dealt[p].push(c)}
   S.hands.forEach(sortHand);
 }
 
@@ -348,7 +378,11 @@ function next(){
   else if(S.phase==='trump')later(S.bidder,()=>setTrump(aiTrump(S.bidder)));
   else if(S.phase==='double')later(S.dblTurn,()=>doDouble(S.dblTurn,aiDouble(S.dblTurn)));
   else if(S.phase==='redouble')later(S.bidder,()=>doRedouble(S.bidder,aiRedouble(S.bidder)));
-  else if(S.phase==='play'&&!S.busy)later(S.turn,()=>aiPlay(S.turn));
+  else if(S.phase==='play'&&!S.busy){
+    const df=[0,1,2,3].filter(p=>team(p)!==team(S.bidder));
+    if(bidBeaten()&&df.every(isAI))later(df[0],()=>quickEnd(df[0]));   // all-AI defenders end the round at once
+    else later(S.turn,()=>aiPlay(S.turn));
+  }
 }
 function update(){
   renderView(view(0));
@@ -361,13 +395,14 @@ function view(v){
   return {
     seq:++NET.seq,me:v,isHost:v===0&&!S.demo,demo:S.demo,level:CFG.level,target:CFG.target,
     names:S.seats.map((s,p)=>p===v&&NET.mode!=='local'?s.name+' (you)':s.name+(s.type==='ai'&&NET.mode!=='local'?' 🤖':'')),
-    phase:S.phase,round:S.round,score:S.score,dealer:S.dealer,bid:S.bid,bidder:S.bidder,bidTurn:S.bidTurn,double:S.double,dblTurn:S.dblTurn,
+    phase:S.phase,round:S.round,score:S.score,dealer:S.dealer,bid:S.bid,bidder:S.bidder,bidTurn:S.bidTurn,holder:S.holder,chal:S.chal,bidOpts:S.phase==='bidding'&&S.bidTurn===v?bidOptions(v):null,double:S.double,seventh:S.seventh,dblTurn:S.dblTurn,
     turn:S.turn,busy:S.busy,bubble:S.bubble,tricks:S.tricks,teamPts:S.teamPts,winFlash:S.winFlash,trick:S.trick,
     trumpRevealed:S.trumpRevealed,
     trump:(S.trumpRevealed||v===S.bidder||S.demo||S.phase==='roundEnd')?S.trump:null,
     hands:S.hands.map((h,p)=>(p===v||S.demo)?h:h.length),
     legal:myTurn&&!isAI(v)?legal(v).map(id):[],
     canReveal:myTurn&&!isAI(v)&&canReveal(v),
+    canQuickEnd:!isAI(v)&&canQuickEnd(v),
     hint:S.hints[v]||null,
     log:S.log.slice(0,14),lastTrick:S.lastTrick,result:S.result
   };
@@ -380,13 +415,15 @@ function handleAction(p,a){
   if(isAI(p))return;
   if(a.type==='bid'){
     const amt=+a.amt;
-    if(S.phase==='bidding'&&S.bidTurn===p&&((amt===0&&canPass(p))||(amt>=Math.max(16,S.bid+1)&&amt<=28)))doBid(p,amt);
+    if(S.phase==='bidding'&&S.bidTurn===p){const o=bidOptions(p);if((amt===0&&o.pass)||(amt>=o.min&&amt<=o.max))doBid(p,amt)}
   }else if(a.type==='double'){
     if(S.phase==='double'&&S.dblTurn===p)doDouble(p,!!a.yes);
   }else if(a.type==='redouble'){
     if(S.phase==='redouble'&&S.bidder===p)doRedouble(p,!!a.yes);
   }else if(a.type==='trump'){
-    if(S.phase==='trump'&&S.bidder===p&&S.hands[p].some(c=>c.s===a.suit))setTrump(a.suit);
+    if(S.phase==='trump'&&S.bidder===p&&(a.suit==='7th'||S.hands[p].some(c=>c.s===a.suit)))setTrump(a.suit);
+  }else if(a.type==='quickEnd'){
+    if(canQuickEnd(p))quickEnd(p);
   }else if(S.phase==='play'&&S.turn===p&&!S.busy){
     if(a.type==='play'){const c=S.hands[p].find(c=>id(c)===a.card);if(c&&legal(p).includes(c))playCard(p,c)}
     else if(a.type==='reveal'&&canReveal(p)){reveal(p);update()}
@@ -402,20 +439,50 @@ function startNext(){
   else{S.dealer=(S.dealer+1)%4;newRound()}
 }
 
-/* ---------- bidding ---------- */
-/* Each player bids once, in order: the player after the dealer first, the dealer last.
-   You must bid higher than the current bid or pass. If the first three pass, the dealer must bid (at least 16). */
-const canPass=p=>!(S.bidsDone===3&&S.bidder<0&&p===S.dealer);
-function doBid(p,amt){
-  if(amt){S.bid=amt;S.bidder=p;S.bubble[p]=String(amt);log(`${nm(p)} ${vb(p,'bid','bids')} ${amt}.`)}
-  else{S.passed[p]=true;S.bubble[p]='Pass';log(`${nm(p)} ${vb(p,'pass','passes')}.`)}
-  S.bidsDone++;
-  if(S.bidsDone>=4||S.bid===28){
-    S.phase='trump';
-    log(`${nm(S.bidder)} won the bid at ${S.bid} and will choose trump.`);
-    next();return;
+/* ---------- bidding ----------
+   Bidding is a series of duels. The player after the dealer (the "holder") opens against the next player
+   (the "challenger"). The challenger must bid at least 1 more, or pass. The holder may then call the SAME
+   number to keep the bid, or pass. Whoever passes drops out and the next player in order (finally the
+   dealer) challenges the one still standing. If nobody bids, the dealer must bid 16. */
+function bidOptions(p){
+  if(p===S.holder){
+    if(!S.bid)return {min:16,max:28,pass:S.chal!==-1,match:false};   // opening bid (forced if nobody is left)
+    return {min:S.bid,max:S.bid,pass:true,match:true};               // challenger raised: call the same, or pass
   }
-  S.bidTurn=(p+1)%4;next();
+  if(p===S.chal)return {min:Math.max(16,S.bid+1),max:28,pass:true,match:false};
+  return {min:99,max:0,pass:false,match:false};
+}
+function nextChal(){return S.bqi<4?S.bq[S.bqi++]:-1}
+function bidOver(){
+  S.phase='trump';
+  log(`${nm(S.bidder)} won the bid at ${S.bid} and will choose trump.`);
+  next();
+}
+function doBid(p,amt){
+  if(p===S.holder){
+    if(amt){
+      const same=!!S.bid;
+      S.bid=amt;S.bidder=p;S.bubble[p]=same?`Same ${amt}`:String(amt);
+      log(same?`${nm(p)} ${vb(p,'call','calls')} the same: ${amt}.`:`${nm(p)} ${vb(p,'open','opens')} at ${amt}.`);
+      if(S.chal===-1)return bidOver();
+      S.bidTurn=S.chal;return next();
+    }
+    S.passed[p]=true;S.bubble[p]='Pass';log(`${nm(p)} ${vb(p,'pass','passes')}.`);
+    S.holder=S.chal;S.chal=nextChal();
+    if(S.bid&&S.chal===-1)return bidOver();
+    S.bidTurn=S.bid?S.chal:S.holder;   // after a raise the new challenger must beat it; with no bid yet the holder opens
+    return next();
+  }
+  // challenger
+  if(amt){
+    S.bid=amt;S.bidder=p;S.bubble[p]=String(amt);log(`${nm(p)} ${vb(p,'raise','raises')} to ${amt}.`);
+    S.bidTurn=S.holder;return next();
+  }
+  S.passed[p]=true;S.bubble[p]='Pass';log(`${nm(p)} ${vb(p,'pass','passes')}.`);
+  S.chal=nextChal();
+  if(S.chal===-1){if(S.bid)return bidOver();S.bidTurn=S.holder;return next()}
+  S.bidTurn=S.bid?S.chal:S.holder;
+  next();
 }
 function estimate(hand){
   let best=0;
@@ -435,13 +502,16 @@ function aiBid(p){
   let est=estimate(S.hands[p]);
   if(lv==='easy')est+=Math.random()*4-2.2;
   else if(lv==='medium')est+=Math.random()*2-1;
-  if(S.bidder===(p+2)%4)est-=lv==='hard'?2.5:1;
-  const min=Math.max(16,S.bid+1);
-  let amt=min<=Math.floor(est)&&min<=28?min:0;
-  if(!amt&&!canPass(p))amt=16;
+  const other=p===S.holder?S.chal:S.holder;
+  if(other>=0&&team(other)===team(p))est-=lv==='hard'?2.5:1;   // don't fight your own partner
+  const o=bidOptions(p);
+  let amt=o.min<=Math.floor(est)&&o.min<=o.max?o.min:0;
+  if(!amt&&!o.pass)amt=16;
   doBid(p,amt);
 }
 function aiTrump(p){
+  // with 4 different suits there is no clear trump: sometimes gamble on the 7th card
+  if(new Set(S.hands[p].map(c=>c.s)).size===4&&CFG.level!=='easy'&&Math.random()<.5)return '7th';
   let best=null,bs=-1;
   for(const s of SUITS){
     const inS=S.hands[p].filter(c=>c.s===s);if(!inS.length)continue;
@@ -451,9 +521,15 @@ function aiTrump(p){
   return best;
 }
 function setTrump(s){
-  S.trump=s;
-  log(`${nm(S.bidder)} placed a secret trump card.`);
-  deal(4);
+  if(s==='7th'){
+    deal(4);
+    S.seventh=true;S.trump=S.dealt[S.bidder][6].s;   // the bidder's 7th card sets trump
+    log(`${nm(S.bidder)} chose 7th-card trump: the suit of ${vb(S.bidder,'your','their')} 7th card is trump (secret).`);
+  }else{
+    S.trump=s;
+    log(`${nm(S.bidder)} placed a secret trump card.`);
+    deal(4);
+  }
   S.bubble=['','','',''];
   S.phase='double';S.dblTurn=(S.bidder+1)%4;
   next();
@@ -611,6 +687,19 @@ function aiPlay(p){
   playCard(p,chooseCard(p,CFG.level));
 }
 
+/* ---------- quick end ----------
+   Once the defending team holds 29 - bid points, the bidders can no longer make their bid.
+   Either defender may then end the round straight away. */
+const bidBeaten=()=>S.phase==='play'&&!S.busy&&S.bidder>=0&&S.teamPts[1-team(S.bidder)]>=29-S.bid;
+const canQuickEnd=p=>bidBeaten()&&team(p)!==team(S.bidder);
+function quickEnd(p){
+  if(!canQuickEnd(p))return;
+  const dt=1-team(S.bidder);
+  log(`${nm(p)} ended the round early: ${S.teamPts[dt]} points already taken, so ${nm(S.bidder)}'s ${S.bid} can't be made.`);
+  S.early=true;S.trick=[];
+  endRound();
+}
+
 /* ---------- round end ---------- */
 function endRound(){
   const bt=team(S.bidder),made=S.teamPts[bt]>=S.bid;
@@ -621,7 +710,7 @@ function endRound(){
   if(S.score[0]>=T||S.score[1]<=-T)winTeam=0;
   else if(S.score[1]>=T||S.score[0]<=-T)winTeam=1;
   S.phase='roundEnd';
-  S.result={bidder:S.bidder,bid:S.bid,double:S.double,trump:S.trump,made,teamPts:S.teamPts.slice(),score:S.score.slice(),matchOver:winTeam>=0,winTeam,round:S.round};
+  S.result={bidder:S.bidder,bid:S.bid,double:S.double,trump:S.trump,seventh:S.seventh,early:S.early,made,teamPts:S.teamPts.slice(),score:S.score.slice(),matchOver:winTeam>=0,winTeam,round:S.round};
   next();
   if(S.demo){const g=S.gen;setTimeout(()=>{if(S&&g===S.gen&&S.phase==='roundEnd')startNext()},2800)}
 }
@@ -679,18 +768,20 @@ function renderView(V){
     ${NET.mode!=='local'?`<span class="chip wifi">${online()?'🌐 Online game':'📶 Wi-Fi game'}</span>`:''}
     <span class="chip lvl-${V.level}">AI: ${LEVELS[V.level].name}</span>
     <span class="chip">Round <b>${V.round}</b></span>
-    <span class="chip">Your team <b>${V.score[myT]}</b></span>
-    <span class="chip">Opponents <b>${V.score[1-myT]}</b></span>
+    <span class="chip sc us">Your team <b>${V.score[myT]}</b></span>
+    <span class="chip sc them">Opponents <b>${V.score[1-myT]}</b></span>
     <span class="chip">Target <b>${V.target}</b></span>`;
-  let trumpTxt='—';
-  if(V.trumpRevealed&&V.trump)trumpTxt=`<span class="big" style="color:${'HD'.includes(V.trump)?'#ff6b74':'#fff'}">${SYM[V.trump]}</span> ${SNAME[V.trump]}`;
-  else if(V.trump&&V.phase!=='bidding')trumpTxt=`<span class="big">${SYM[V.trump]}</span> secret`;
-  else if(V.phase==='play')trumpTxt='🂠 Hidden';
+  const tb=$('trumpBox'),red='HD'.includes(V.trump);
+  if(V.phase==='bidding'||V.bidder<0)tb.className='',tb.innerHTML='';
+  else if(V.trumpRevealed&&V.trump){tb.className='show rev'+(red?' red':'');tb.innerHTML=`<small>TRUMP</small><span class="sym">${SYM[V.trump]}</span><b>${SNAME[V.trump]}</b>`}
+  else if(V.trump){tb.className='show mine'+(red?' red':'');tb.innerHTML=`<small>TRUMP${V.seventh?' · 7th':''}</small><span class="sym">${SYM[V.trump]}</span><b>secret</b>`}
+  else if(V.phase!=='trump'){tb.className='show hid';tb.innerHTML=`<small>TRUMP${V.seventh?' · 7th':''}</small><span class="sym">🂠</span><b>hidden</b>`}
+  else tb.className='',tb.innerHTML='';
+  const bt=V.bidder>=0?team(V.bidder):-1,need=t=>bt<0||V.phase==='bidding'?'':`<small> / ${t===bt?V.bid:29-V.bid}</small>`;
   $('info').innerHTML=`
-    <div>Bid: <b>${V.bid||'—'}</b>${V.bidder>=0&&V.phase!=='bidding'?` (${esc(V.names[V.bidder])})`:''}${V.double>1?` <b style="color:#ffd24d">×${V.double}</b>`:''}</div>
-    <div>Trump: ${trumpTxt}</div>
-    <div>Your team: <b>${V.teamPts[myT]}</b> pts</div>
-    <div>Opponents: <b>${V.teamPts[1-myT]}</b> pts</div>`;
+    <div class="bidline">Bid <b>${V.bid||'—'}</b>${V.bidder>=0&&V.phase!=='bidding'?` <span>${esc(V.names[V.bidder])}</span>`:''}${V.double>1?` <b style="color:#ffd24d">×${V.double}</b>`:''}</div>
+    <div class="pts"><span>Your team</span><b>${V.teamPts[myT]}</b>${need(myT)}</div>
+    <div class="pts"><span>Opponents</span><b>${V.teamPts[1-myT]}</b>${need(1-myT)}</div>`;
   $('logBox').innerHTML=V.log.map(t=>`<div>${esc(t)}</div>`).join('');
   for(let p=0;p<4;p++){
     if(p===me)continue;
@@ -716,17 +807,29 @@ function renderView(V){
   renderActions(V,myTurn);
   syncModals(V);
 }
+function renderPlayButtons(a,V,append){
+  let h='';
+  if(V.canReveal)h+=`<button class="gold" data-act="reveal">Ask for trump ${V.bidder===V.me?SYM[V.trump]:'?'}</button>`;
+  h+=`<button class="ghost" data-act="hint">💡 Hint</button>`;
+  a.innerHTML=(append?a.innerHTML:'')+h;
+}
 function renderActions(V,myTurn){
   const a=$('actions'),me=V.me,who=p=>esc(V.names[p]);
   if(V.demo){a.innerHTML=`<span class="msg">👀 Demo mode: the AI is playing all 4 seats</span><button class="gold" onclick="newMatch(false)">Play yourself</button>`;return}
   if(V.phase==='bidding'){
-    if(V.bidTurn===me){
-      const min=Math.max(16,V.bid+1);let h=`<span class="msg">Your bid${V.bid?` (current ${V.bid})`:''}:</span>`;
-      for(let v=min;v<=28;v++)h+=`<button data-bid="${v}">${v}</button>`;
-      const forced=V.bidTurn===V.dealer&&V.bidder<0;
-      if(forced)h=`<span class="msg">Everyone passed. As dealer you must bid:</span>`+h.replace(/^<span class="msg">.*?<\/span>/,'');
-      a.innerHTML=h+(forced?'':`<button class="ghost" data-bid="0">Pass</button>`);
-    }else a.innerHTML=`<span class="msg">${who(V.bidTurn)} is bidding${V.bidTurn===V.dealer?' (dealer, last)':''}…</span>`;
+    const o=V.bidOpts;
+    if(V.bidTurn===me&&o){
+      let h;
+      if(o.match)h=`<span class="msg">${who(V.bidder)} raised to ${V.bid}. Call the same to keep it?</span><button class="gold" data-bid="${V.bid}">Same ${V.bid}</button>`;
+      else{
+        h=`<span class="msg">${!o.pass?'Nobody bid. You must bid:':V.bid?`Beat ${V.bid} (${who(V.holder)}):`:`Open the bidding${V.chal>=0?` vs ${who(V.chal)}`:''}:`}</span>`;
+        for(let v=o.min;v<=o.max;v++)h+=`<button data-bid="${v}">${v}</button>`;
+      }
+      a.innerHTML=h+(o.pass?`<button class="ghost" data-bid="0">Pass</button>`:'');
+    }else{
+      const vs=V.bidTurn===V.holder?V.chal:V.holder;
+      a.innerHTML=`<span class="msg">${who(V.bidTurn)} is bidding${vs>=0?` (vs ${who(vs)})`:''}…</span>`;
+    }
   }else if(V.phase==='trump'){
     a.innerHTML=`<span class="msg">${V.bidder===me?'Choose your trump suit':who(V.bidder)+' is choosing trump…'}</span>`;
   }else if(V.phase==='double'){
@@ -738,10 +841,14 @@ function renderActions(V,myTurn){
       <button class="gold" data-rdbl="1">Redouble</button><button class="ghost" data-rdbl="0">No</button>`;
     else a.innerHTML=`<span class="msg">${who(V.bidder)} is deciding whether to redouble…</span>`;
   }else if(V.phase==='play'){
+    const qe=V.canQuickEnd?`<button class="quick" data-act="quickEnd">⏹ End round (bid beaten)</button>`:'';
+    if(myTurn&&qe){a.innerHTML=qe+`<span class="msg">or play on</span>`;return renderPlayButtons(a,V,true)}
+    if(qe){a.innerHTML=qe+`<span class="msg">${V.busy?'Trick complete':who(V.turn)+' is thinking…'}</span>`;return}
     if(myTurn){
       let h=`<span class="msg">${V.trick.length?'Your turn: follow suit if you can':'Your lead: play any card'}</span>`;
       if(V.canReveal)h+=`<button class="gold" data-act="reveal">Ask for trump ${V.bidder===me?SYM[V.trump]:'?'}</button>`;
       a.innerHTML=h+`<button class="ghost" data-act="hint">💡 Hint</button>`;
+      return;
     }else a.innerHTML=`<span class="msg">${V.busy?'Trick complete':who(V.turn)+' is thinking…'}</span>`;
   }else if(V.phase==='roundEnd'){
     a.innerHTML=`<span class="msg">Round over</span>`;
@@ -763,7 +870,9 @@ function showTrumpPicker(V,key){
   openModal(`<h2>You won the bid at ${V.bid}!</h2>
     <p>Pick a trump suit from your first 4 cards. It stays secret until someone can't follow suit and asks for it.</p>
     <div class="preview">${hand.map(c=>cardHTML(c)).join('')}</div>
-    <div class="row" style="justify-content:center">${suits.map(s=>`<button class="suitbtn suit-${s}" onclick="act({type:'trump',suit:'${s}'})">${SYM[s]}<br><small style="font-size:12px">${SNAME[s]}</small></button>`).join('')}</div>`,key);
+    <div class="row" style="justify-content:center">${suits.map(s=>`<button class="suitbtn suit-${s}" onclick="act({type:'trump',suit:'${s}'})">${SYM[s]}<br><small style="font-size:12px">${SNAME[s]}</small></button>`).join('')}</div>
+    <p style="text-align:center;margin:14px 0 4px">or let luck decide:</p>
+    <div class="row" style="justify-content:center;margin-top:4px"><button class="seventh" onclick="act({type:'trump',suit:'7th'})">7️⃣ 7th card<br><small>Trump = suit of your 7th card (the 3rd of your next 4)</small></button></div>`,key);
 }
 function showResult(V,key){
   const R=V.result,myT=team(V.me),us=team(R.bidder)===myT,good=us===R.made;
@@ -778,7 +887,7 @@ function showResult(V,key){
     <table class="res">
       <tr><td>Bid</td><td><b>${R.bid}</b> by ${esc(V.names[R.bidder])}${dblTxt(R.double||1)}</td></tr>
       <tr><td>Game points</td><td><b>${R.made?'+':'-'}${R.double||1}</b> to ${us?'your team':'opponents'}</td></tr>
-      <tr><td>Trump</td><td>${SYM[R.trump]} ${SNAME[R.trump]}</td></tr>
+      <tr><td>Trump</td><td>${SYM[R.trump]} ${SNAME[R.trump]}${R.seventh?' (7th card)':''}</td></tr>${R.early?`<tr><td>Ended</td><td>Early: the bid could no longer be made</td></tr>`:''}
       <tr><td>Your team points</td><td><b>${R.teamPts[myT]}</b> / 28</td></tr>
       <tr><td>Opponent points</td><td><b>${R.teamPts[1-myT]}</b> / 28</td></tr>
       <tr><td>Match score</td><td>Your team <b>${R.score[myT]}</b> : <b>${R.score[1-myT]}</b> Opponents (first to ${V.target})</td></tr>
@@ -843,11 +952,13 @@ function showRules(){
     <p>32 cards (7 up to Ace in each suit). Rank from high to low: <b>J, 9, A, 10, K, Q, 8, 7</b>.<br>
     Points: J = 3, 9 = 2, A = 1, 10 = 1, the rest 0. Total 28 points.</p>
     <h3>Bidding</h3>
-    <p>Each player gets 4 cards. Bidding goes once around the table: the player after the dealer bids first, then the next two players, and the dealer bids last. Each player either bids higher than the current bid (16 to 28) or passes. The highest bid wins. If the first three all pass, the dealer must bid.</p>
+    <p>Each player gets 4 cards. The player after the dealer opens (16 or more) against the next player. That player must bid at least 1 more, or pass. The first player can then call the <b>same</b> number to keep the bid, or pass. Whoever passes is out, and the next player in order (the dealer last) takes on the one still in. The last one standing wins the bid. If nobody bids, the dealer must bid 16.</p>
     <h3>Secret trump</h3>
-    <p>The highest bidder picks a trump suit in secret, then everyone gets 4 more cards. When you can't follow suit you may <b>Ask for trump</b>. That reveals it, and you then have to play a trump if you hold one. Trumps only beat other suits after the reveal.</p>
+    <p>The highest bidder picks a trump suit in secret, then everyone gets 4 more cards. Or the bidder can choose <b>7th card</b>: the suit of their 7th card (the 3rd of the next 4) becomes trump. When you can't follow suit you may <b>Ask for trump</b>. That reveals it, and you then have to play a trump if you hold one. Trumps only beat other suits after the reveal.</p>
     <h3>Double & redouble</h3>
     <p>After everyone has 8 cards, each opponent of the bidder may <b>Double</b> if they think the bid will fail. If they double, the bidder may <b>Redouble</b>. A doubled bid wins or loses 2 game points; a redoubled bid, 4.</p>
+    <h3>Quick end</h3>
+    <p>If the defending team already has enough points that the bid can't be made (for a bid of 17, that's 12 points), either defender can tap <b>End round</b> to finish the round straight away.</p>
     <h3>Play</h3>
     <p>The player left of the dealer leads. You have to follow the suit that was led if you can. The highest card wins the trick (or the highest trump, once trump is revealed).</p>
     <h3>Scoring</h3>
