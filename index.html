@@ -247,13 +247,13 @@ function newMatch(demo=false,seats=null){
 }
 function newRound(){
   S.gen++;S.round++;
-  Object.assign(S,{deck:shuffle(makeDeck()),hands:[[],[],[],[]],phase:'bidding',bid:0,bidder:-1,
+  Object.assign(S,{deck:shuffle(makeDeck()),hands:[[],[],[],[]],phase:'bidding',bid:0,bidder:-1,bidsDone:0,double:1,dblTurn:-1,
     passed:[false,false,false,false],bubble:['','','',''],trump:null,trumpRevealed:false,mustTrump:null,
     trick:[],played:new Set(),teamPts:[0,0],tricks:[0,0,0,0],lastTrick:null,busy:false,
     hints:{},winFlash:-1,voids:[{},{},{},{}],result:null});
   deal(4);
   S.bidTurn=(S.dealer+1)%4;
-  log(`Round ${S.round}: ${nm(S.dealer)} ${vb(S.dealer,'deal','deals')}. Bidding starts.`);
+  log(`Round ${S.round}: ${nm(S.dealer)} ${vb(S.dealer,'deal','deals')}. ${nm(S.bidTurn)} ${vb(S.bidTurn,'bid','bids')} first; the dealer bids last.`);
   next();
 }
 function deal(n){
@@ -268,6 +268,8 @@ function next(){
   const later=(p,fn)=>setTimeout(()=>{if(S&&g===S.gen&&st===S.step&&isAI(p))fn()},d);
   if(S.phase==='bidding')later(S.bidTurn,()=>aiBid(S.bidTurn));
   else if(S.phase==='trump')later(S.bidder,()=>setTrump(aiTrump(S.bidder)));
+  else if(S.phase==='double')later(S.dblTurn,()=>doDouble(S.dblTurn,aiDouble(S.dblTurn)));
+  else if(S.phase==='redouble')later(S.bidder,()=>doRedouble(S.bidder,aiRedouble(S.bidder)));
   else if(S.phase==='play'&&!S.busy)later(S.turn,()=>aiPlay(S.turn));
 }
 function update(){
@@ -281,7 +283,7 @@ function view(v){
   return {
     seq:++NET.seq,me:v,isHost:v===0&&!S.demo,demo:S.demo,level:CFG.level,target:CFG.target,
     names:S.seats.map((s,p)=>p===v&&NET.mode!=='local'?s.name+' (you)':s.name+(s.type==='ai'&&NET.mode!=='local'?' 🤖':'')),
-    phase:S.phase,round:S.round,score:S.score,dealer:S.dealer,bid:S.bid,bidder:S.bidder,bidTurn:S.bidTurn,
+    phase:S.phase,round:S.round,score:S.score,dealer:S.dealer,bid:S.bid,bidder:S.bidder,bidTurn:S.bidTurn,double:S.double,dblTurn:S.dblTurn,
     turn:S.turn,busy:S.busy,bubble:S.bubble,tricks:S.tricks,teamPts:S.teamPts,winFlash:S.winFlash,trick:S.trick,
     trumpRevealed:S.trumpRevealed,
     trump:(S.trumpRevealed||v===S.bidder||S.demo||S.phase==='roundEnd')?S.trump:null,
@@ -300,7 +302,11 @@ function handleAction(p,a){
   if(isAI(p))return;
   if(a.type==='bid'){
     const amt=+a.amt;
-    if(S.phase==='bidding'&&S.bidTurn===p&&(amt===0||(amt>=Math.max(16,S.bid+1)&&amt<=28)))doBid(p,amt);
+    if(S.phase==='bidding'&&S.bidTurn===p&&((amt===0&&canPass(p))||(amt>=Math.max(16,S.bid+1)&&amt<=28)))doBid(p,amt);
+  }else if(a.type==='double'){
+    if(S.phase==='double'&&S.dblTurn===p)doDouble(p,!!a.yes);
+  }else if(a.type==='redouble'){
+    if(S.phase==='redouble'&&S.bidder===p)doRedouble(p,!!a.yes);
   }else if(a.type==='trump'){
     if(S.phase==='trump'&&S.bidder===p&&S.hands[p].some(c=>c.s===a.suit))setTrump(a.suit);
   }else if(S.phase==='play'&&S.turn===p&&!S.busy){
@@ -319,19 +325,19 @@ function startNext(){
 }
 
 /* ---------- bidding ---------- */
+/* Each player bids once, in order: the player after the dealer first, the dealer last.
+   You must bid higher than the current bid or pass. If the first three pass, the dealer must bid (at least 16). */
+const canPass=p=>!(S.bidsDone===3&&S.bidder<0&&p===S.dealer);
 function doBid(p,amt){
   if(amt){S.bid=amt;S.bidder=p;S.bubble[p]=String(amt);log(`${nm(p)} ${vb(p,'bid','bids')} ${amt}.`)}
   else{S.passed[p]=true;S.bubble[p]='Pass';log(`${nm(p)} ${vb(p,'pass','passes')}.`)}
-  const active=[0,1,2,3].filter(i=>!S.passed[i]);
-  if(active.length===1||S.bid===28){
-    const w=S.bid===28?S.bidder:active[0];
-    if(S.bidder!==w){S.bidder=w;S.bid=16;S.bubble[w]='16';log(`${nm(w)} must take the bid at 16.`)}
+  S.bidsDone++;
+  if(S.bidsDone>=4||S.bid===28){
     S.phase='trump';
-    log(`${nm(w)} won the bid at ${S.bid} and will choose trump.`);
+    log(`${nm(S.bidder)} won the bid at ${S.bid} and will choose trump.`);
     next();return;
   }
-  let q=p;do{q=(q+1)%4}while(S.passed[q]||q===S.bidder);
-  S.bidTurn=q;next();
+  S.bidTurn=(p+1)%4;next();
 }
 function estimate(hand){
   let best=0;
@@ -353,7 +359,9 @@ function aiBid(p){
   else if(lv==='medium')est+=Math.random()*2-1;
   if(S.bidder===(p+2)%4)est-=lv==='hard'?2.5:1;
   const min=Math.max(16,S.bid+1);
-  doBid(p,min<=Math.floor(est)&&min<=28?min:0);
+  let amt=min<=Math.floor(est)&&min<=28?min:0;
+  if(!amt&&!canPass(p))amt=16;
+  doBid(p,amt);
 }
 function aiTrump(p){
   let best=null,bs=-1;
@@ -368,8 +376,46 @@ function setTrump(s){
   S.trump=s;
   log(`${nm(S.bidder)} placed a secret trump card.`);
   deal(4);
-  S.phase='play';S.turn=(S.dealer+1)%4;S.bubble=['','','',''];
+  S.bubble=['','','',''];
+  S.phase='double';S.dblTurn=(S.bidder+1)%4;
   next();
+}
+
+/* ---------- double / redouble ----------
+   After everyone has 8 cards, each opponent of the bidder (in turn) may Double.
+   If they double, the bidder may Redouble. Game points won or lost: x1, x2 or x4. */
+function doDouble(p,yes){
+  if(yes){
+    S.double=2;S.bubble[p]='Double!';log(`${nm(p)} ${vb(p,'double','doubles')}! The bid is now worth 2 game points.`);
+    S.phase='redouble';next();return;
+  }
+  S.bubble[p]='No double';log(`${nm(p)} ${vb(p,'do','does')} not double.`);
+  if(p===(S.bidder+1)%4){S.dblTurn=(S.bidder+3)%4;next()}
+  else startPlay();
+}
+function doRedouble(p,yes){
+  if(yes){S.double=4;S.bubble[p]='Redouble!';log(`${nm(p)} ${vb(p,'redouble','redoubles')}! The bid is now worth 4 game points.`)}
+  else{S.bubble[p]='No';log(`${nm(p)} ${vb(p,'do','does')} not redouble.`)}
+  startPlay();
+}
+function startPlay(){
+  S.phase='play';S.turn=(S.dealer+1)%4;S.bubble=['','','',''];S.dblTurn=-1;
+  next();
+}
+const handPts=h=>h.reduce((a,c)=>a+PTS[c.r],0);
+function aiDouble(p){
+  const lv=CFG.level,h=S.hands[p];
+  if(lv==='easy')return Math.random()<.08;
+  // opponents need 29-bid points to beat the bid; partner holds about 7 on average
+  const need=29-S.bid,jacks=h.filter(c=>c.r==='J').length;
+  let mine=handPts(h)+jacks*1.5+(lv==='medium'?Math.random()*2-1:0);
+  return mine+7>=need+(lv==='hard'?8:9);
+}
+function aiRedouble(p){
+  const lv=CFG.level,h=S.hands[p],tr=h.filter(c=>c.s===S.trump);
+  if(lv==='easy')return Math.random()<.1;
+  const str=handPts(h)+tr.length*1.8+(tr.some(c=>c.r==='J')?3:0)+(tr.some(c=>c.r==='9')?1.5:0);
+  return str>=S.bid-(lv==='hard'?1:2)+4;
 }
 
 /* ---------- play rules ---------- */
@@ -490,14 +536,14 @@ function aiPlay(p){
 /* ---------- round end ---------- */
 function endRound(){
   const bt=team(S.bidder),made=S.teamPts[bt]>=S.bid;
-  S.score[bt]+=made?1:-1;
-  log(`${nm(S.bidder)}'s team ${made?'made':'failed'} the bid of ${S.bid}.`);
+  S.score[bt]+=made?S.double:-S.double;
+  log(`${nm(S.bidder)}'s team ${made?'made':'failed'} the bid of ${S.bid}${dblTxt(S.double)} (${made?'+':'-'}${S.double}).`);
   const T=CFG.target;
   let winTeam=-1;
   if(S.score[0]>=T||S.score[1]<=-T)winTeam=0;
   else if(S.score[1]>=T||S.score[0]<=-T)winTeam=1;
   S.phase='roundEnd';
-  S.result={bidder:S.bidder,bid:S.bid,trump:S.trump,made,teamPts:S.teamPts.slice(),score:S.score.slice(),matchOver:winTeam>=0,winTeam,round:S.round};
+  S.result={bidder:S.bidder,bid:S.bid,double:S.double,trump:S.trump,made,teamPts:S.teamPts.slice(),score:S.score.slice(),matchOver:winTeam>=0,winTeam,round:S.round};
   next();
   if(S.demo){const g=S.gen;setTimeout(()=>{if(S&&g===S.gen&&S.phase==='roundEnd')startNext()},2800)}
 }
@@ -517,12 +563,13 @@ const backHTML=()=>`<div class="card back"></div>`;
 const POSCLS=['south','west','north','east'];
 
 function isTurnV(V,p){
-  return (V.phase==='bidding'&&V.bidTurn===p)||(V.phase==='trump'&&V.bidder===p)||(V.phase==='play'&&V.turn===p&&!V.busy);
+  return (V.phase==='bidding'&&V.bidTurn===p)||(V.phase==='trump'&&V.bidder===p)||(V.phase==='double'&&V.dblTurn===p)||(V.phase==='redouble'&&V.bidder===p)||(V.phase==='play'&&V.turn===p&&!V.busy);
 }
+const dblTxt=d=>d===4?' ×4 redoubled':d===2?' ×2 doubled':'';
 function seatTag(V,p){
   let b='';
   if(V.dealer===p)b+=`<span class="badge d" title="Dealer">D</span>`;
-  if(V.bidder===p&&V.phase!=='bidding')b+=`<span class="badge" title="Bidder">★ ${V.bid}</span>`;
+  if(V.bidder===p&&V.phase!=='bidding')b+=`<span class="badge" title="Bidder">★ ${V.bid}${V.double>1?' ×'+V.double:''}</span>`;
   const tr=V.phase==='play'?` · ${V.tricks[p]} trick${V.tricks[p]===1?'':'s'}`:'';
   return `${esc(V.names[p])}${p===(V.me+2)%4?' 🤝':''}${b}<span style="opacity:.7">${tr}</span>`;
 }
@@ -537,7 +584,7 @@ function sounds(V){
     if(V.trick.length>P.trickLen)beep(380+Math.random()*80,.05,'square',.03);
     if(V.trumpRevealed&&!P.trumpRevealed&&V.trump)flash(V.trump);
     if(V.winFlash>=0&&P.winFlash<0)beep(team(V.winFlash)===team(V.me)?740:260,.1);
-    V.bubble.forEach((b,p)=>{if(b&&b!==P.bubble[p])beep(b==='Pass'?300:660)});
+    V.bubble.forEach((b,p)=>{if(b&&b!==P.bubble[p])beep(b==='Pass'||b.startsWith('No')?300:660)});
   }
   if(V.phase==='roundEnd'&&(!P||P.phase!=='roundEnd')&&V.result){
     const good=(team(V.result.bidder)===team(V.me))===V.result.made;
@@ -562,7 +609,7 @@ function renderView(V){
   else if(V.trump&&V.phase!=='bidding')trumpTxt=`<span class="big">${SYM[V.trump]}</span> secret`;
   else if(V.phase==='play')trumpTxt='🂠 Hidden';
   $('info').innerHTML=`
-    <div>Bid: <b>${V.bid||'—'}</b>${V.bidder>=0&&V.phase!=='bidding'?` (${esc(V.names[V.bidder])})`:''}</div>
+    <div>Bid: <b>${V.bid||'—'}</b>${V.bidder>=0&&V.phase!=='bidding'?` (${esc(V.names[V.bidder])})`:''}${V.double>1?` <b style="color:#ffd24d">×${V.double}</b>`:''}</div>
     <div>Trump: ${trumpTxt}</div>
     <div>Your team: <b>${V.teamPts[myT]}</b> pts</div>
     <div>Opponents: <b>${V.teamPts[1-myT]}</b> pts</div>`;
@@ -598,10 +645,20 @@ function renderActions(V,myTurn){
     if(V.bidTurn===me){
       const min=Math.max(16,V.bid+1);let h=`<span class="msg">Your bid${V.bid?` (current ${V.bid})`:''}:</span>`;
       for(let v=min;v<=28;v++)h+=`<button data-bid="${v}">${v}</button>`;
-      a.innerHTML=h+`<button class="ghost" data-bid="0">Pass</button>`;
-    }else a.innerHTML=`<span class="msg">${who(V.bidTurn)} is bidding…</span>`;
+      const forced=V.bidTurn===V.dealer&&V.bidder<0;
+      if(forced)h=`<span class="msg">Everyone passed. As dealer you must bid:</span>`+h.replace(/^<span class="msg">.*?<\/span>/,'');
+      a.innerHTML=h+(forced?'':`<button class="ghost" data-bid="0">Pass</button>`);
+    }else a.innerHTML=`<span class="msg">${who(V.bidTurn)} is bidding${V.bidTurn===V.dealer?' (dealer, last)':''}…</span>`;
   }else if(V.phase==='trump'){
     a.innerHTML=`<span class="msg">${V.bidder===me?'Choose your trump suit':who(V.bidder)+' is choosing trump…'}</span>`;
+  }else if(V.phase==='double'){
+    if(V.dblTurn===me)a.innerHTML=`<span class="msg">${who(V.bidder)} bid ${V.bid}. Double? (wins/losses count ×2)</span>
+      <button class="gold" data-dbl="1">Double</button><button class="ghost" data-dbl="0">No double</button>`;
+    else a.innerHTML=`<span class="msg">${who(V.dblTurn)} is deciding whether to double…</span>`;
+  }else if(V.phase==='redouble'){
+    if(V.bidder===me)a.innerHTML=`<span class="msg">Opponents doubled your bid of ${V.bid}. Redouble? (×4)</span>
+      <button class="gold" data-rdbl="1">Redouble</button><button class="ghost" data-rdbl="0">No</button>`;
+    else a.innerHTML=`<span class="msg">${who(V.bidder)} is deciding whether to redouble…</span>`;
   }else if(V.phase==='play'){
     if(myTurn){
       let h=`<span class="msg">${V.trick.length?'Your turn: follow suit if you can':'Your lead: play any card'}</span>`;
@@ -641,7 +698,8 @@ function showResult(V,key){
   openModal(`
     <h2>${good?'🎉':'😓'} Round ${R.round}: ${us?'Your team':'Opponents'} ${R.made?'made':'failed'} the bid</h2>
     <table class="res">
-      <tr><td>Bid</td><td><b>${R.bid}</b> by ${esc(V.names[R.bidder])}</td></tr>
+      <tr><td>Bid</td><td><b>${R.bid}</b> by ${esc(V.names[R.bidder])}${dblTxt(R.double||1)}</td></tr>
+      <tr><td>Game points</td><td><b>${R.made?'+':'-'}${R.double||1}</b> to ${us?'your team':'opponents'}</td></tr>
       <tr><td>Trump</td><td>${SYM[R.trump]} ${SNAME[R.trump]}</td></tr>
       <tr><td>Your team points</td><td><b>${R.teamPts[myT]}</b> / 28</td></tr>
       <tr><td>Opponent points</td><td><b>${R.teamPts[1-myT]}</b> / 28</td></tr>
@@ -701,13 +759,15 @@ function showRules(){
     <p>32 cards (7 up to Ace in each suit). Rank from high to low: <b>J, 9, A, 10, K, Q, 8, 7</b>.<br>
     Points: J = 3, 9 = 2, A = 1, 10 = 1, the rest 0. Total 28 points.</p>
     <h3>Bidding</h3>
-    <p>Each player gets 4 cards. Players bid (16 to 28) on how many points their team will win, or pass. If everyone else passes, the last player has to take the bid at 16.</p>
+    <p>Each player gets 4 cards. Bidding goes once around the table: the player after the dealer bids first, then the next two players, and the dealer bids last. Each player either bids higher than the current bid (16 to 28) or passes. The highest bid wins. If the first three all pass, the dealer must bid.</p>
     <h3>Secret trump</h3>
     <p>The highest bidder picks a trump suit in secret, then everyone gets 4 more cards. When you can't follow suit you may <b>Ask for trump</b>. That reveals it, and you then have to play a trump if you hold one. Trumps only beat other suits after the reveal.</p>
+    <h3>Double & redouble</h3>
+    <p>After everyone has 8 cards, each opponent of the bidder may <b>Double</b> if they think the bid will fail. If they double, the bidder may <b>Redouble</b>. A doubled bid wins or loses 2 game points; a redoubled bid, 4.</p>
     <h3>Play</h3>
     <p>The player left of the dealer leads. You have to follow the suit that was led if you can. The highest card wins the trick (or the highest trump, once trump is revealed).</p>
     <h3>Scoring</h3>
-    <p>If the bidding team collects at least its bid, it gains 1 game point. If not, it loses 1. The first team to reach the target wins the match (a team that falls to minus the target loses).</p>
+    <p>If the bidding team collects at least its bid, it gains 1 game point. If not, it loses 1 (×2 if doubled, ×4 if redoubled). The first team to reach the target wins the match (a team that falls to minus the target loses).</p>
     <h3>Levels</h3>
     <ul><li><b>Easy</b>: the AI plays mostly random cards and bids loosely.</li>
     <li><b>Medium</b>: the AI wins tricks cheaply and feeds points to its partner.</li>
@@ -835,6 +895,8 @@ $('hand').addEventListener('click',e=>{
 $('actions').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.bid!==undefined)act({type:'bid',amt:+b.dataset.bid});
+  else if(b.dataset.dbl!==undefined)act({type:'double',yes:b.dataset.dbl==='1'});
+  else if(b.dataset.rdbl!==undefined)act({type:'redouble',yes:b.dataset.rdbl==='1'});
   else if(b.dataset.act)act({type:b.dataset.act});
 });
 $('btnMenu').onclick=showMenu;

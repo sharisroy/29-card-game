@@ -27,10 +27,11 @@ A browser version of **29**, the popular South Asian trick-taking card game. You
 Cards rank from high to low as in the table, and the whole deck is worth 28 points.
 
 1. **Deal:** 32 cards, 4 players in 2 teams (partners sit opposite each other). Each player first gets 4 cards.
-2. **Bidding:** players bid from 16 to 28 on how many points their team will win, or pass.
+2. **Bidding:** bidding goes once around the table. The player after the dealer bids first, then the next two, and the dealer bids last. Each player bids higher (16 to 28) or passes, and the highest bid wins. If the first three pass, the dealer must bid.
 3. **Secret trump:** the highest bidder chooses a trump suit in secret. Everyone then gets 4 more cards.
-4. **Play:** you have to follow the suit that was led if you can. If you can't, you can **ask for trump**: it is revealed, and you then have to play a trump if you hold one.
-5. **Scoring:** if the bidding team reaches its bid it gains 1 point, otherwise it loses 1. The first team to reach the target wins.
+4. **Double / redouble:** once everyone has 8 cards, the bidder's opponents may **double**. If they do, the bidder may **redouble**.
+5. **Play:** you have to follow the suit that was led if you can. If you can't, you can **ask for trump**: it is revealed, and you then have to play a trump if you hold one.
+6. **Scoring:** if the bidding team reaches its bid it gains 1 point, otherwise it loses 1 (2 if doubled, 4 if redoubled). The first team to reach the target wins.
 
 ## Play with friends on the same Wi-Fi
 
