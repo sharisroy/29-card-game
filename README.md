@@ -44,6 +44,19 @@ Cards rank from high to low as in the table, and the whole deck is worth 28 poin
 
 If a player disconnects, the AI takes over their seat until they reconnect.
 
+## Deploy online (Render)
+
+Host the multiplayer server on [Render](https://render.com) so friends can join from anywhere, not just your Wi-Fi.
+
+1. Push this repo to GitHub.
+2. In Render, choose **New → Blueprint** and pick this repo. `render.yaml` sets everything up (free Node web service, start command `node server.js`).
+   - Or choose **New → Web Service**, with build command `true` and start command `node server.js`.
+3. Open the `https://….onrender.com` address Render gives you. The host lobby shows that link to share.
+
+Notes:
+- One server runs **one game at a time**: a second person can't host while a game is on.
+- Render's free plan sleeps after 15 minutes without traffic, so the first visit afterwards can take up to a minute.
+
 ## Run locally
 
 - **Single player:** just open `index.html` in any browser.
@@ -54,7 +67,8 @@ If a player disconnects, the AI takes over their seat until they reconnect.
 | File | Purpose |
 |------|---------|
 | `index.html` | The whole game: rules, AI, graphics and sound |
-| `server.js` | Small Node.js server for Wi-Fi multiplayer (no dependencies) |
+| `server.js` | Small Node.js server for Wi-Fi or online multiplayer (no dependencies) |
+| `render.yaml` | Render deployment blueprint |
 
 ## Author
 

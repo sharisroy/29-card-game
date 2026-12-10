@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: 29-card-game
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true

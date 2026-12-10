@@ -6,6 +6,8 @@ const path = require('path');
 const os = require('os');
 
 const PORT = Number(process.env.PORT) || 2929;
+// Set automatically on Render (or set PUBLIC_URL yourself on another host): the game is then shared by link, not by Wi-Fi IP.
+const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
 const INDEX = path.join(__dirname, 'index.html');
 
 const clients = new Map(); // id -> { res, name, role }
@@ -39,9 +41,14 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && url.pathname === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    return res.end('ok');
+  }
+
   if (req.method === 'GET' && url.pathname === '/info') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ips: lanIPs(), port: PORT, hasHost: !!hostId }));
+    return res.end(JSON.stringify({ ips: PUBLIC_URL ? [] : lanIPs(), port: PORT, publicUrl: PUBLIC_URL || null, hasHost: !!hostId }));
   }
 
   if (req.method === 'GET' && url.pathname === '/events') {
@@ -50,7 +57,7 @@ const server = http.createServer((req, res) => {
     const name = (url.searchParams.get('name') || 'Player').slice(0, 20);
     if (!id) { res.writeHead(400); return res.end(); }
 
-    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write(': connected\n\n');
 
     const old = clients.get(id);
@@ -111,6 +118,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  29 Card Game server is running.\n');
+  if (PUBLIC_URL) console.log(`  Public address:    ${PUBLIC_URL}`);
   console.log(`  On this computer:  http://localhost:${PORT}`);
   for (const ip of lanIPs()) console.log(`  On the same Wi-Fi: http://${ip}:${PORT}`);
   console.log('\n  One person clicks "Host game", others click "Join game". Press Ctrl+C to stop.\n');

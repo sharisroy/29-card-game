@@ -212,7 +212,7 @@ function beep(f=440,d=.07,type='sine',vol=.05){
 }
 
 /* ================= network (LAN) ================= */
-const NET={mode:'local',id:null,es:null,lobby:[null,null,null,null],players:new Map(),ips:[],port:location.port||'2929',seq:0,lastSeq:-1};
+const NET={mode:'local',id:null,es:null,lobby:[null,null,null,null],players:new Map(),ips:[],publicUrl:null,port:location.port||'2929',seq:0,lastSeq:-1};
 NET.id=sessionStorage.getItem('29id')||Math.random().toString(36).slice(2,12);
 sessionStorage.setItem('29id',NET.id);
 let onServer=false;   // true only when server.js is running (not on GitHub Pages / file://)
@@ -725,12 +725,12 @@ function stopLocal(){
 function hostGame(){
   if(!myName()||myName()==='Player'){const n=prompt('Your name?',CFG.name||'');if(n){CFG.name=n.slice(0,16);store.set('29cfg',CFG)}}
   NET.mode='host';stopLocal();
-  fetch('/info').then(r=>r.json()).then(i=>{NET.ips=i.ips;NET.port=i.port;refreshLobby()}).catch(()=>{});
+  fetch('/info').then(r=>r.json()).then(i=>{NET.ips=i.ips;NET.port=i.port;NET.publicUrl=i.publicUrl||null;refreshLobby()}).catch(()=>{});
   connect('host',onHostMsg);
   showLobby();
 }
 function showLobby(){
-  const urls=NET.ips.length?NET.ips.map(ip=>`<div class="url">http://${ip}:${NET.port}</div>`).join(''):`<div class="url">${location.host}</div>`;
+  const urls=NET.publicUrl?`<div class="url">${esc(NET.publicUrl)}</div>`:NET.ips.length?NET.ips.map(ip=>`<div class="url">http://${ip}:${NET.port}</div>`).join(''):`<div class="url">${location.host}</div>`;
   const players=[...NET.players.entries()];
   const seatRow=p=>{
     const cur=NET.lobby[p];
@@ -738,8 +738,8 @@ function showLobby(){
       <select data-seat="${p}"><option value="">🤖 AI player</option>
       ${players.map(([cid,n])=>`<option value="${cid}"${cur&&cur.cid===cid?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
   };
-  openModal(`<h2>📶 Hosting a Wi-Fi game</h2>
-    <p>Ask friends on the <b>same Wi-Fi</b> to open this address in their browser and click <b>Join game</b>:</p>
+  openModal(`<h2>📶 Hosting ${NET.publicUrl?'an online':'a Wi-Fi'} game</h2>
+    <p>Ask friends ${NET.publicUrl?'':'on the <b>same Wi-Fi</b> '}to open this address in their browser and click <b>Join game</b>:</p>
     ${urls}
     <h3>Seats</h3>
     <div class="seatrow"><b>${SEAT_ROLE[0]}</b><span>${esc(myName())} (you)</span></div>
